@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>こころのヘルスケア日記</title>
+<style>
+:root {
+  --bg: #f2f6f6;
+  --surface: #ffffff;
+  --ink: #1d2b2e;
+  --sub: #5b6d70;
+  --line: #dbe5e5;
+  --accent: #1f7a8c;
+  --accent-ink: #ffffff;
+  --accent-soft: #e2f1f3;
+  --breath: #2b8a66;
+  --breath-ink: #ffffff;
+  --breath-soft: #d6efe4;
+  --danger: #a33a3a;
+  --font: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1a1c;
+    --surface: #162326;
+    --ink: #e6f0f1;
+    --sub: #9bb0b3;
+    --line: #26373a;
+    --accent: #5cc0d2;
+    --accent-ink: #06222a;
+    --accent-soft: #14343a;
+    --breath: #5bc79a;
+    --breath-ink: #06251a;
+    --breath-soft: #143428;
+    --danger: #e08a8a;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.7;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 24px 16px 40px;
+}
+h1 { font-size: 1.5rem; line-height: 1.3; margin: 0; }
+.today { color: var(--sub); font-size: 0.85rem; margin: 4px 0 20px; }
+h2 { font-size: 1.05rem; margin: 0 0 4px; }
+.hint { color: var(--sub); font-size: 0.85rem; margin: 0; }
+section {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+.moods {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0;
+}
+.mood-btn {
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 2px 8px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: border-color 0.15s, background-color 0.15s, transform 0.15s;
+}
+.mood-btn .face { font-size: 1.55rem; line-height: 1.2; }
+.mood-btn .name { font-size: 0.72rem; color: var(--sub); white-space: nowrap; }
+.mood-btn.active { border-color: var(--accent); background: var(--accent-soft); transform: scale(1.04); }
+.mood-btn.active .name { color: var(--ink); font-weight: 700; }
+label.field { display: block; font-size: 0.85rem; color: var(--sub); margin-bottom: 6px; }
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 84px;
+  resize: vertical;
+  font: inherit;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+button.primary {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--accent-ink);
+  background: var(--accent);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+button.primary.breath { background: var(--breath); color: var(--breath-ink); }
+button.primary:active { opacity: 0.85; }
+.msg { min-height: 1.5em; margin: 10px 0 0; font-size: 0.85rem; color: var(--sub); }
+.msg.error { color: var(--danger); }
+.breath-box { text-align: center; }
+.stage { display: grid; place-items: center; height: 150px; margin: 6px 0; }
+.circle {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: var(--breath-soft);
+  border: 2px solid var(--breath);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  color: var(--ink);
+  transition: transform 4s ease-in-out, background-color 4s ease-in-out;
+}
+.circle.inhale { transform: scale(1.5); background: var(--breath); color: var(--breath-ink); }
+.rounds { min-height: 1.5em; color: var(--sub); font-size: 0.85rem; margin: 0; }
+.log-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.log-count { color: var(--sub); font-size: 0.8rem; }
+ul.log { list-style: none; margin: 8px 0 0; padding: 0; }
+.log-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: start;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.log-item:last-child { border-bottom: none; }
+.log-face { font-size: 1.6rem; line-height: 1.3; }
+.log-mood { font-weight: 700; font-size: 0.9rem; }
+.log-meta { font-size: 0.78rem; color: var(--sub); }
+.log-note { margin: 4px 0 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.del {
+  font: inherit;
+  font-size: 0.78rem;
+  color: var(--sub);
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.del.confirm { color: var(--danger); border-color: var(--danger); }
+.empty { color: var(--sub); margin: 12px 0 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>こころのヘルスケア日記</h1>
+  <p class="today" id="today"></p>
+</header>
+
+<section>
+  <h2>今の気分を記録する</h2>
+  <p class="hint">いちばん近いものを選んで、ひとことメモを添えます。</p>
+  <div class="moods" id="moods">
+    <button type="button" class="mood-btn" data-face="😄" data-label="とても良い"><span class="face">😄</span><span class="name">最高</span></button>
+    <button type="button" class="mood-btn" data-face="🙂" data-label="良い"><span class="face">🙂</span><span class="name">良い</span></button>
+    <button type="button" class="mood-btn" data-face="😐" data-label="ふつう"><span class="face">😐</span><span class="name">ふつう</span></button>
+    <button type="button" class="mood-btn" data-face="😔" data-label="少し疲れ"><span class="face">😔</span><span class="name">疲れ</span></button>
+    <button type="button" class="mood-btn" data-face="😢" data-label="つらい"><span class="face">😢</span><span class="name">つらい</span></button>
+  </div>
+  <label class="field" for="noteInput">ひとことメモ</label>
+  <textarea id="noteInput" placeholder="今の気持ちや出来事を書いてみましょう"></textarea>
+  <button type="button" class="primary" id="saveBtn">記録を保存する</button>
+  <p class="msg" id="saveMsg"></p>
+</section>
+
+<section class="breath-box">
+  <h2>深呼吸ガイド</h2>
+  <p class="hint">4秒吸って、4秒吐きます。円の大きさに合わせてください。</p>
+  <div class="stage">
+    <div class="circle" id="circle"><span id="circleLabel">準備</span></div>
+  </div>
+  <p class="rounds" id="rounds"></p>
+  <button type="button" class="primary breath" id="breathBtn">深呼吸をスタート</button>
+</section>
+
+<section>
+  <div class="log-head">
+    <h2>これまでの記録</h2>
+    <span class="log-count" id="logCount"></span>
+  </div>
+  <ul class="log" id="log"></ul>
+  <p class="empty" id="empty" hidden>まだ記録がありません。上で気分を選んで、最初の1件を残してみましょう。</p>
+</section>
+
+<script>
+(function () {
+  var KEY = 'kokoro-log-v1';
+  var memory = [];
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (e) {}
+    return memory.slice();
+  }
+  function persist(list) {
+    memory = list.slice();
+    try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {}
+  }
+
+  var todayEl = document.getElementById('today');
+  var moodsEl = document.getElementById('moods');
+  var noteEl = document.getElementById('noteInput');
+  var saveBtn = document.getElementById('saveBtn');
+  var saveMsg = document.getElementById('saveMsg');
+  var logEl = document.getElementById('log');
+  var emptyEl = document.getElementById('empty');
+  var countEl = document.getElementById('logCount');
+
+  var selected = null;
+
+  todayEl.textContent = new Date().toLocaleDateString('ja-JP', {
+    year: 'numeric', month: 'long', day: 'numeric', weekday: 'long'
+  });
+
+  function setMsg(text, isError) {
+    saveMsg.textContent = text;
+    saveMsg.className = 'msg' + (isError ? ' error' : '');
+  }
+
+  var moodButtons = Array.prototype.slice.call(moodsEl.querySelectorAll('.mood-btn'));
+  moodButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      moodButtons.forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      selected = { face: btn.getAttribute('data-face'), label: btn.getAttribute('data-label') };
+      setMsg('', false);
+    });
+  });
+
+  function formatStamp(ts) {
+    return new Date(ts).toLocaleString('ja-JP', {
+      month: 'numeric', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit'
+    });
+  }
+
+  var pendingDelete = null;
+
+  function render() {
+    var list = load().slice().sort(function (a, b) { return b.ts - a.ts; });
+    logEl.textContent = '';
+    emptyEl.hidden = list.length > 0;
+    countEl.textContent = list.length > 0 ? list.length + '件' : '';
+
+    list.forEach(function (item) {
+      var li = document.createElement('li');
+      li.className = 'log-item';
+
+      var face = document.createElement('div');
+      face.className = 'log-face';
+      face.textContent = item.face;
+
+      var main = document.createElement('div');
+      var mood = document.createElement('div');
+      mood.className = 'log-mood';
+      mood.textContent = item.label;
+      var meta = document.createElement('div');
+      meta.className = 'log-meta';
+      meta.textContent = formatStamp(item.ts);
+      main.appendChild(mood);
+      main.appendChild(meta);
+      if (item.note) {
+        var note = document.createElement('p');
+        note.className = 'log-note';
+        note.textContent = item.note;
+        main.appendChild(note);
+      }
+
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'del' + (pendingDelete === item.id ? ' confirm' : '');
+      del.textContent = pendingDelete === item.id ? '本当に削除' : '削除';
+      del.addEventListener('click', function () {
+        if (pendingDelete === item.id) {
+          persist(load().filter(function (x) { return x.id !== item.id; }));
+          pendingDelete = null;
+        } else {
+          pendingDelete = item.id;
+        }
+        render();
+      });
+
+      li.appendChild(face);
+      li.appendChild(main);
+      li.appendChild(del);
+      logEl.appendChild(li);
+    });
+  }
+
+  saveBtn.addEventListener('click', function () {
+    if (!selected) {
+      setMsg('先に気分を1つ選んでください。', true);
+      return;
+    }
+    var now = Date.now();
+    var list = load();
+    list.push({
+      id: String(now) + '-' + Math.floor(Math.random() * 1000),
+      ts: now,
+      face: selected.face,
+      label: selected.label,
+      note: noteEl.value.trim()
+    });
+    persist(list);
+    var wasHard = selected.label === 'つらい';
+    noteEl.value = '';
+    selected = null;
+    moodButtons.forEach(function (b) { b.classList.remove('active'); });
+    pendingDelete = null;
+    setMsg(wasHard
+      ? '記録しました。つらいときは無理をせず、深呼吸ガイドを試したり、身近な人に話したりしてみてください。'
+      : '記録しました。', false);
+    render();
+  });
+
+  var circle = document.getElementById('circle');
+  var circleLabel = document.getElementById('circleLabel');
+  var roundsEl = document.getElementById('rounds');
+  var breathBtn = document.getElementById('breathBtn');
+  var timer = null;
+  var phase = 'idle';
+  var rounds = 0;
+
+  function startBreath() {
+    rounds = 0;
+    roundsEl.textContent = '';
+    phase = 'in';
+    circle.classList.add('inhale');
+    circleLabel.textContent = '吸う';
+    breathBtn.textContent = '止める';
+    timer = setInterval(function () {
+      if (phase === 'in') {
+        phase = 'out';
+        circle.classList.remove('inhale');
+        circleLabel.textContent = '吐く';
+      } else {
+        rounds += 1;
+        roundsEl.textContent = rounds + '回 できました';
+        phase = 'in';
+        circle.classList.add('inhale');
+        circleLabel.textContent = '吸う';
+      }
+    }, 4000);
+  }
+  function stopBreath() {
+    clearInterval(timer);
+    timer = null;
+    phase = 'idle';
+    circle.classList.remove('inhale');
+    circleLabel.textContent = '準備';
+    breathBtn.textContent = '深呼吸をスタート';
+  }
+  breathBtn.addEventListener('click', function () {
+    if (timer) { stopBreath(); } else { startBreath(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
